@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import {
-  Blocks, ChevronLeft, Download, Files, Home, LayoutGrid, Plus, Settings2, User,
+  Blocks, ChevronLeft, Cloud, Download, Files, Home, LayoutGrid, Plus, Settings2,
 } from 'lucide-react';
 import { WindowControls } from './components/layout/WindowControls';
 import { LeftSidebar } from './components/layout/LeftSidebar';
@@ -12,8 +12,7 @@ import { TextureEditor } from './components/editor/TextureEditor';
 import { NewTextureDialog, type NewTextureOptions } from './components/gallery/NewTextureDialog';
 import { CatalogBrowser } from './components/catalog/CatalogBrowser';
 import { HomeScreen } from './components/home/HomeScreen';
-import { SkinEditor } from './components/skin/SkinEditor';
-import { SkinTemplatePicker } from './components/skin/SkinTemplatePicker';
+import { SkyEditor } from './components/sky/SkyEditor';
 import { ErrorBoundary } from './components/common/ErrorBoundary';
 import { usePack } from './hooks/usePack';
 import { packApi } from './services/packApi';
@@ -26,9 +25,8 @@ function formatBytes(n: number): string {
   return `${(n / 1024 / 1024).toFixed(2)} MB`;
 }
 
-type Mode = 'home' | 'pack' | 'skin';
+type Mode = 'home' | 'pack';
 type View = 'files' | 'catalog';
-type SkinModel = 'steve' | 'alex';
 
 export default function App() {
   const [version, setVersion] = useState<string>('');
@@ -46,11 +44,7 @@ export default function App() {
   const [deleteTarget, setDeleteTarget] = useState<{ path: string; name: string } | null>(null);
   const [deleteBusy, setDeleteBusy] = useState(false);
   const [deleteError, setDeleteError] = useState<string | null>(null);
-
-  // Skin state
-  const [skinEditorOpen, setSkinEditorOpen] = useState(false);
-  const [showSkinTemplate, setShowSkinTemplate] = useState(false);
-  const [skinModel, setSkinModel] = useState<SkinModel>('steve');
+  const [showSkyEditor, setShowSkyEditor] = useState(false);
 
   const { pack, status, error, createNew, openExisting, closePack, clearError, applyPack } = usePack();
   const busy = status === 'busy';
@@ -69,33 +63,16 @@ export default function App() {
   const handleOpenHome = () => {
     setSelectedPath(null);
     setEditingEntry(null);
-    setSkinEditorOpen(false);
-    setShowSkinTemplate(false);
+    setShowSkyEditor(false);
     closePack();
     setMode('home');
   };
 
   const handlePickPacks = () => setMode('pack');
 
-  const handlePickSkins = () => {
-    setMode('skin');
-    setShowSkinTemplate(true);
-  };
-
-  const handleSkinTemplatePicked = (model: SkinModel) => {
-    setSkinModel(model);
-    setShowSkinTemplate(false);
-    setSkinEditorOpen(true);
-  };
-
-  const handleSkinTemplateCancel = () => {
-    setShowSkinTemplate(false);
-    setMode('home');
-  };
-
   const handleCreate = async (input: Parameters<typeof createNew>[0]) => await createNew(input);
   const handleOpenFromLibrary = async (entry: LibraryEntry) => { await openExisting(entry.path); setView('files'); };
-  const handleClosePack = () => { setSelectedPath(null); setEditingEntry(null); closePack(); setLibraryKey((k) => k + 1); setView('files'); };
+  const handleClosePack = () => { setSelectedPath(null); setEditingEntry(null); setShowSkyEditor(false); closePack(); setLibraryKey((k) => k + 1); setView('files'); };
   const handleFileSelect = (node: PackNode) => setSelectedPath(node.path);
 
   const handleCreateTexture = async (opts: NewTextureOptions) => {
@@ -112,6 +89,7 @@ export default function App() {
       applyPack(updated); setShowNewTexture(false); setGalleryKey((k) => k + 1);
     } catch (err) { setNewTextureError(err instanceof Error ? err.message : 'Failed to create texture.'); }
   };
+
   const handleCatalogCreate = async (entry: {
     id: string;
     name: string;
@@ -123,33 +101,28 @@ export default function App() {
   }) => {
     if (!pack) return;
     try {
-      // 1. ساخت مسیر کامل لوکال با BASE_URL
       const baseUrl = import.meta.env.BASE_URL;
       const localUrl = entry.downloadUrl || entry.imageUrl || '';
       const fullUrl = `${baseUrl}${localUrl.replace(/^\//, '')}`;
-      
-      // 2. خواندن فایل از مسیر لوکال
+
       const response = await fetch(fullUrl);
       if (!response.ok) throw new Error('Could not fetch texture file.');
       const arrayBuffer = await response.arrayBuffer();
       const bytes = new Uint8Array(arrayBuffer);
-  
-      // 3. نوشتن فایل در پک
+
       await packApi.writeTexture(pack.root, entry.path, bytes);
-      
-      // 4. رفرش کردن پک
+
       const updated = await packApi.open(pack.root);
       applyPack(updated);
       setGalleryKey((k) => k + 1);
-  
-      // 5. باز کردن در ادیتور
+
       let real: TextureEntry | null = null;
       try {
         const list = await packApi.listTextures(updated.root, updated.tree);
         const hit = list.find((e) => e.path === entry.path);
         if (hit) real = hit;
       } catch { /* ignore */ }
-      
+
       if (!real) {
         real = {
           path: entry.path,
@@ -160,10 +133,9 @@ export default function App() {
           category: 'block',
         };
       }
-      
+
       setView('files');
       setEditingEntry(real);
-      
     } catch (err) {
       alert(err instanceof Error ? err.message : 'Failed to copy texture from local assets.');
     }
@@ -190,17 +162,6 @@ export default function App() {
     catch (err) { alert(err instanceof Error ? err.message : 'Export failed.'); }
   };
 
-  // ── Skin mode: full-screen editor ──
-  if (mode === 'skin' && skinEditorOpen) {
-    return (
-      <div className={`app-shell${maximized ? ' maximized' : ''}`} style={{ gridTemplateRows: '1fr' }}>
-        <ErrorBoundary fallbackLabel="Skin editor">
-<SkinEditor initialModel={skinModel} onClose={() => setSkinEditorOpen(false)} />
-        </ErrorBoundary>
-      </div>
-    );
-  }
-
   const renderTopbar = () => {
     if (mode === 'home') {
       return (
@@ -211,30 +172,17 @@ export default function App() {
         </header>
       );
     }
-    if (mode === 'pack') {
-      return (
-        <header className="app-toolbar">
-          <button className="toolbar-btn" onClick={handleOpenHome}><ChevronLeft size={15} /> Home</button>
-          <div className="brand"><span className="brand-logo"><Blocks size={16} /></span><span>Pack Studio</span></div>
-          {!pack ? (
-            <button className="toolbar-btn primary" disabled={busy} onClick={() => { clearError(); setShowCreate(true); }}><Plus size={15} /> New Pack</button>
-          ) : (
-            <button className="toolbar-btn" onClick={handleClosePack}><Home size={15} /> Library</button>
-          )}
-          <div className="toolbar-spacer" />
-          <button className="toolbar-btn" disabled><Settings2 size={15} /> Settings</button>
-          <WindowControls />
-        </header>
-      );
-    }
     return (
-      <header className="app-toolbar" style={{ borderBottomColor: 'rgba(224, 165, 38, 0.3)' }}>
+      <header className="app-toolbar">
         <button className="toolbar-btn" onClick={handleOpenHome}><ChevronLeft size={15} /> Home</button>
-        <div className="brand">
-          <span className="brand-logo" style={{ background: 'linear-gradient(140deg, #e0a526, #f0b637)', color: '#1a1d21' }}><User size={15} /></span>
-          <span>Skin Studio</span>
-        </div>
+        <div className="brand"><span className="brand-logo"><Blocks size={16} /></span><span>Pack Studio</span></div>
+        {!pack ? (
+          <button className="toolbar-btn primary" disabled={busy} onClick={() => { clearError(); setShowCreate(true); }}><Plus size={15} /> New Pack</button>
+        ) : (
+          <button className="toolbar-btn" onClick={handleClosePack}><Home size={15} /> Library</button>
+        )}
         <div className="toolbar-spacer" />
+        <button className="toolbar-btn" disabled><Settings2 size={15} /> Settings</button>
         <WindowControls />
       </header>
     );
@@ -244,31 +192,36 @@ export default function App() {
     <div className={`app-shell${maximized ? ' maximized' : ''}`}>
       {renderTopbar()}
       <div className={`app-body${mode === 'pack' && pack ? ' has-pack' : ' no-pack'}`}>
-        {mode === 'pack' && pack && <LeftSidebar pack={pack} onFileSelect={handleFileSelect} selectedPath={selectedPath} onRequestDelete={handleRequestDelete} />}
+        {mode === 'pack' && pack && (
+          <LeftSidebar
+            pack={pack}
+            onFileSelect={handleFileSelect}
+            selectedPath={selectedPath}
+            onRequestDelete={handleRequestDelete}
+          />
+        )}
         <main className="workspace">
-          {mode === 'home' && <HomeScreen onPickPacks={handlePickPacks} onPickSkins={handlePickSkins} />}
-          {mode === 'skin' && (
-            <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', gap: 16, flex: 1 }}>
-              <p style={{ color: 'var(--text-secondary)', margin: 0 }}>Skin editor closed.</p>
-              <div style={{ display: 'flex', gap: 8 }}>
-                <button className="toolbar-btn primary" onClick={() => setShowSkinTemplate(true)}>
-                  <Plus size={14} /> New skin
-                </button>
-                <button className="toolbar-btn" onClick={handleOpenHome}>
-                  <Home size={14} /> Home
-                </button>
-              </div>
-            </div>
-          )}
+          {mode === 'home' && <HomeScreen onPickPacks={handlePickPacks} onPickSkins={handlePickPacks} />}
           {mode === 'pack' && (
             <>
               {!pack ? (
                 <PackLibrary key={libraryKey} onOpenPack={handleOpenFromLibrary} onCreate={() => { clearError(); setShowCreate(true); }} busy={busy} />
+              ) : showSkyEditor ? (
+                <ErrorBoundary fallbackLabel="Sky Editor">
+                  <SkyEditor
+                    pack={pack}
+                    onClose={() => setShowSkyEditor(false)}
+                    onSaved={() => setGalleryKey((k) => k + 1)}
+                  />
+                </ErrorBoundary>
               ) : (
                 <div className="workspace-inner">
                   <div className="workspace-topbar">
                     <div className="workspace-title"><h1>{pack.name}</h1><p>{pack.meta.description || 'No description.'}</p></div>
                     <div className="workspace-topbar-actions">
+                      <button className="toolbar-btn" onClick={() => setShowSkyEditor(true)} title="Open Sky Editor (OptiFine)">
+                        <Cloud size={14} /> Sky Editor
+                      </button>
                       <button className="toolbar-btn" onClick={handleExport}><Download size={14} /> Export .zip</button>
                       <button className="toolbar-btn" onClick={handleClosePack}><Home size={15} /> Close Pack</button>
                     </div>
@@ -292,17 +245,12 @@ export default function App() {
         </main>
       </div>
       <footer className="statusbar">
-        <span><span className="dot" /> {busy ? 'Working…' : mode === 'home' ? 'Ready' : mode === 'skin' ? 'Skin Studio' : pack ? 'Pack open' : 'Pack Library'}</span>
+        <span><span className="dot" /> {busy ? 'Working…' : mode === 'home' ? 'Ready' : pack ? 'Pack open' : 'Pack Library'}</span>
         {mode === 'pack' && pack && (<><span>{pack.stats.fileCount} files</span><span>{pack.stats.textureCount} textures</span><span>{formatBytes(pack.stats.totalBytes)}</span><span className="statusbar-pack-name" title={pack.root}>{pack.name}</span></>)}
         <span className="statusbar-spacer" /><span>v{version}</span>
       </footer>
       <NewPackDialog open={showCreate} onCancel={() => setShowCreate(false)} onCreate={handleCreate} busy={busy} error={error} />
       {mode === 'pack' && pack && (<NewTextureDialog open={showNewTexture} busy={busy} error={newTextureError} onCancel={() => setShowNewTexture(false)} onCreate={handleCreateTexture} />)}
-      <SkinTemplatePicker
-        open={showSkinTemplate}
-        onPick={handleSkinTemplatePicked}
-        onCancel={handleSkinTemplateCancel}
-      />
       {deleteTarget && (
         <div className="modal-backdrop" onMouseDown={() => !deleteBusy && setDeleteTarget(null)}>
           <div className="modal-card" onMouseDown={(e) => e.stopPropagation()}>

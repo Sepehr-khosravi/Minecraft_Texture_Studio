@@ -157,3 +157,28 @@
   font-size: 11.5px;
   flex-shrink: 0;
 }
+
+.catalog-tabs {
+  display: flex;
+  gap: 2px;
+  background: var(--surface-2);
+  padding: 2px;
+  border-radius: var(--radius-sm);
+}
+.catalog-tab {
+  padding: 4px 12px;
+  border: none;
+  background: transparent;
+  color: var(--text-secondary);
+  font-size: 12px;
+  font-weight: 500;
+  border-radius: var(--radius-xs);
+  cursor: pointer;
+}
+.catalog-tab.active {
+  background: var(--accent-soft);
+  color: var(--accent);
+}
+.catalog-tab:hover:not(.active) {
+  color: var(--text-primary);
+}

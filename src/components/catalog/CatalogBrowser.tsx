@@ -25,12 +25,13 @@ export function CatalogBrowser({ pack, disabled, onCreate }: CatalogBrowserProps
   const [error, setError] = useState<string | null>(null);
   const [query, setQuery] = useState('');
   const [filter, setFilter] = useState<Filter>('missing');
+  const [catalogType, setCatalogType] = useState<'blocks' | 'gui'>('blocks');
 
   useEffect(() => {
     let cancelled = false;
     setEntries(null);
     setError(null);
-    loadCatalog('blocks')
+    loadCatalog(catalogType)
       .then((catalog) => {
         if (cancelled) return;
         const presentSet = buildPresentSet(pack);
@@ -43,7 +44,7 @@ export function CatalogBrowser({ pack, disabled, onCreate }: CatalogBrowserProps
     return () => {
       cancelled = true;
     };
-  }, [pack]);
+  }, [pack, catalogType]);
 
   const filtered = useMemo(() => {
     if (!entries) return [];
@@ -76,6 +77,20 @@ export function CatalogBrowser({ pack, disabled, onCreate }: CatalogBrowserProps
   return (
     <div className="catalog">
       <div className="catalog-toolbar">
+        <div className="catalog-tabs">
+          <button
+            className={`catalog-tab${catalogType === 'blocks' ? ' active' : ''}`}
+            onClick={() => setCatalogType('blocks')}
+          >
+            Blocks
+          </button>
+          <button
+            className={`catalog-tab${catalogType === 'gui' ? ' active' : ''}`}
+            onClick={() => setCatalogType('gui')}
+          >
+            GUI
+          </button>
+        </div>
         <div className="catalog-filters">
           <button
             className={`gallery-filter${filter === 'all' ? ' active' : ''}`}
@@ -87,20 +102,20 @@ export function CatalogBrowser({ pack, disabled, onCreate }: CatalogBrowserProps
             className={`gallery-filter${filter === 'missing' ? ' active' : ''}`}
             onClick={() => setFilter('missing')}
           >
-            Not in pack ({missing})
+            Missing ({missing})
           </button>
           <button
             className={`gallery-filter${filter === 'present' ? ' active' : ''}`}
             onClick={() => setFilter('present')}
           >
-            In pack ({present})
+            In Pack ({present})
           </button>
         </div>
         <div className="catalog-search-wrap">
           <Search size={14} className="catalog-search-icon" />
           <input
             className="gallery-search field-input catalog-search"
-            placeholder="Search by name…"
+            placeholder="Search…"
             value={query}
             onChange={(e) => setQuery(e.target.value)}
           />
@@ -110,7 +125,7 @@ export function CatalogBrowser({ pack, disabled, onCreate }: CatalogBrowserProps
       {filtered.length === 0 ? (
         <div className="catalog-empty">
           <ImageIcon size={36} />
-          <p>{query ? 'No blocks match your search.' : 'Nothing in this filter.'}</p>
+          <p>{query ? 'No items match your search.' : 'Nothing in this filter.'}</p>
         </div>
       ) : (
         <div className="catalog-grid">
@@ -149,7 +164,6 @@ export function CatalogBrowser({ pack, disabled, onCreate }: CatalogBrowserProps
                   className="toolbar-btn primary catalog-card-btn"
                   disabled={disabled}
                   onClick={() => onCreate(entry)}
-                  title="Create this texture and open it in the editor"
                 >
                   <Plus size={12} /> Create
                 </button>

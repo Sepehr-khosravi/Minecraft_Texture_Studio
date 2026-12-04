@@ -1,0 +1,226 @@
+.sky-editor {
+  display: grid;
+  grid-template-rows: auto 1fr;
+  height: 100%;
+  min-height: 0;
+  background: var(--surface-0);
+}
+.sky-editor-topbar {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 14px;
+  background: var(--surface-1);
+  border-bottom: 1px solid var(--border-subtle);
+  min-height: 48px;
+}
+.sky-editor-back {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 6px 10px;
+  border: 1px solid var(--border-default);
+  border-radius: var(--radius-sm);
+  background: transparent;
+  color: var(--text-secondary);
+  font-size: 12px;
+  cursor: pointer;
+}
+.sky-editor-back:hover { background: var(--surface-3); color: var(--text-primary); }
+.sky-editor-title { font-size: 13px; font-weight: 600; color: var(--text-primary); }
+.sky-editor-spacer { flex: 1; }
+.sky-editor-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 32px;
+  padding: 0 14px;
+  border: 1px solid var(--border-default);
+  border-radius: var(--radius-sm);
+  background: transparent;
+  color: var(--text-secondary);
+  font-size: 12px;
+  font-weight: 500;
+  cursor: pointer;
+}
+.sky-editor-btn.primary {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: var(--accent-text);
+}
+.sky-editor-btn.primary:hover { background: var(--accent-hover); }
+.sky-editor-btn:disabled { opacity: 0.5; cursor: not-allowed; }
+.spin { animation: spin 0.8s linear infinite; }
+@keyframes spin { to { transform: rotate(360deg); } }
+
+.sky-editor-body {
+  display: flex;
+  min-height: 0;
+  overflow: hidden;
+}
+.sky-editor-controls {
+  width: 240px;
+  background: var(--surface-1);
+  border-right: 1px solid var(--border-subtle);
+  padding: 14px;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  flex-shrink: 0;
+}
+.sky-control-group {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.sky-control-label {
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--text-tertiary);
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+}
+.sky-control-group input[type="color"] {
+  width: 100%;
+  height: 32px;
+  border: 1px solid var(--border-default);
+  border-radius: var(--radius-sm);
+  background: transparent;
+  cursor: pointer;
+  padding: 2px;
+}
+.sky-control-group input[type="range"] {
+  width: 100%;
+  accent-color: var(--accent);
+}
+.sky-control-input {
+  height: 30px;
+  padding: 0 8px;
+  background: var(--surface-2);
+  border: 1px solid var(--border-default);
+  border-radius: var(--radius-sm);
+  color: var(--text-primary);
+  font-size: 12px;
+  font-family: var(--font-mono);
+  outline: none;
+}
+.sky-control-divider {
+  height: 1px;
+  background: var(--border-subtle);
+  margin: 6px 0;
+}
+.sky-editor-preview {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+  overflow: auto;
+  background: radial-gradient(ellipse at 50% 40%, rgba(47, 191, 113, 0.03), transparent 60%), var(--surface-0);
+}
+.sky-editor-empty {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  color: var(--text-tertiary);
+  text-align: center;
+}
+.sky-editor-loading {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  color: var(--text-secondary);
+}
+.sky-preview-container {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  max-width: 100%;
+}
+.sky-preview-label {
+  font-size: 11px;
+  color: var(--text-tertiary);
+  font-family: var(--font-mono);
+}
+.sky-preview-img {
+  max-width: 100%;
+  max-height: 70vh;
+  image-rendering: pixelated;
+  border: 1px solid var(--border-default);
+  border-radius: var(--radius-md);
+  box-shadow: var(--shadow-lg);
+}
+.sky-preview-hint {
+  font-size: 10.5px;
+  color: var(--text-tertiary);
+  text-align: center;
+  max-width: 500px;
+}
+.sky-layers-panel {
+  width: 120px;
+  background: var(--surface-1);
+  border-right: 1px solid var(--border-subtle);
+  padding: 10px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  flex-shrink: 0;
+  overflow-y: auto;
+}
+.sky-layers-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--text-tertiary);
+  text-transform: uppercase;
+  padding: 4px 6px;
+  margin-bottom: 4px;
+}
+.sky-layers-add {
+  background: transparent;
+  border: 1px solid var(--border-default);
+  border-radius: var(--radius-xs);
+  color: var(--text-secondary);
+  width: 22px;
+  height: 22px;
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+}
+.sky-layers-add:hover { background: var(--surface-3); }
+.sky-layer-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 6px 8px;
+  border-radius: var(--radius-sm);
+  background: transparent;
+  color: var(--text-secondary);
+  font-size: 12px;
+  font-family: var(--font-mono);
+  cursor: pointer;
+}
+.sky-layer-item:hover { background: var(--surface-3); }
+.sky-layer-item.active { background: var(--accent-soft); color: var(--accent); }
+.sky-layer-remove {
+  background: transparent;
+  border: none;
+  color: inherit;
+  cursor: pointer;
+  opacity: 0.5;
+  display: grid;
+  place-items: center;
+}
+.sky-layer-remove:hover { opacity: 1; color: var(--danger); }
+
+.sky-preset-row { display: flex; gap: 4px; margin-bottom: 10px; }
+.sky-preset-btn { flex: 1; height: 32px; border: 1px solid var(--border-default); border-radius: var(--radius-sm); background: var(--surface-2); color: var(--text-secondary); font-size: 11px; cursor: pointer; }
+.sky-preset-btn:hover { background: var(--surface-3); color: var(--text-primary); }
+.sky-upload-btn { display: flex; align-items: center; gap: 6px; height: 32px; padding: 0 10px; background: var(--surface-2); border: 1px solid var(--border-default); border-radius: var(--radius-sm); color: var(--text-secondary); font-size: 12px; cursor: pointer; }
+.sky-upload-btn:hover { background: var(--surface-3); }
+.sky-upload-preview { width: 48px; height: 48px; object-fit: contain; image-rendering: pixelated; background: var(--surface-3); border-radius: var(--radius-sm); margin-top: 6px; }
